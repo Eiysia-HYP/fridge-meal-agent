@@ -160,14 +160,14 @@ DASHSCOPE_MODEL=qwen-plus
 
 ```bash
 python -m pytest -q --disable-warnings --junitxml=docs/junit.xml
-# 127 passed in 9.83s
+# 127 passed in 13.28s
 
 python scripts/build_test_report.py     # 由 junit.xml 生成 docs/test-report.html
 ```
 
 ![自动化测试报告](docs/screenshots/12-test-report.png)
 
-- **127 条用例 · 10 个测试模块 · 全部通过**（约 9.8 秒），覆盖纯函数规则、库存服务、菜谱匹配、营养评估、总协调官、本地协同引擎、工具分发、FastAPI 接口与 Alpha planner 回归；
+- **127 条用例 · 10 个测试模块 · 全部通过**（约 13 秒），覆盖纯函数规则、库存服务、菜谱匹配、营养评估、总协调官、本地协同引擎、工具分发、FastAPI 接口与 Alpha planner 回归；
 - 每个用例使用独立的临时 SQLite 数据库（`tests/conftest.py` 的 autouse fixture），隔离、可重复；
 - 不访问外网：外部菜谱服务的成功缓存、离线缓存降级、无缓存告警均由 monkeypatch 模拟；
 - 固定日期 `2026-12-19` 断言鲜度边界（-1/0/1/2/3/4/30 天），不依赖运行当天；

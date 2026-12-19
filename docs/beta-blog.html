@@ -201,7 +201,7 @@ hr { border:none; border-top:1px solid #e4eddc; margin:34px 0; }
 <li>已过最佳赏味期但仍可食用的食材，建议里却写了过去的日期 → 调整鲜度文案并补 <code>bestBeforePassed</code> 边界测试；</li>
 <li>换菜后计划顶部仍显示“购物清单为空”的旧说明 → 抽取 <code>_build_notes()</code>，让换菜后同步重算说明与购物清单。</li>
 </ul>
-<p><strong>结果</strong>：<code>127 passed in 9.83s</code>（见第四节与测试报告截图）。</p>
+<p><strong>结果</strong>：127 条用例全部通过（本次本机运行输出 <code>127 passed in 13.28s</code>，见第四节与测试报告截图）。</p>
 <h3>问题 6：前端信息密度低，关键操作路径长</h3>
 <p><strong>探索思路</strong>：Alpha 的库存页只有一张表，录入后还要自己记日期；聊天页不能一键发起任务。Beta 要让人“打开就知道今天先吃什么、点一下就能做出一桌菜”。</p>
 <p><strong>解决过程</strong>：</p>
@@ -335,14 +335,14 @@ hr { border:none; border-top:1px solid #e4eddc; margin:34px 0; }
 <td><strong>合计</strong></td>
 <td>10 个模块</td>
 <td style="text-align: right;"><strong>127</strong></td>
-<td><strong>127 passed，约 9.8 秒</strong></td>
+<td><strong>127 passed，约 13 秒</strong></td>
 </tr>
 </tbody>
 </table>
 <p><strong>运行方式</strong>（在项目根目录）：</p>
 <pre><code class="language-bash">python -m pytest -q --disable-warnings --junitxml=docs/junit.xml
 # .................... [100%]
-# 127 passed in 9.83s
+# 127 passed in 13.28s
 
 python scripts/build_test_report.py   # 由 docs/junit.xml 生成本报告的 HTML
 </code></pre>

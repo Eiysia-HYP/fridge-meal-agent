@@ -98,7 +98,7 @@ Beta 冲刺（12 月 7 日—12 月 19 日）我们围绕三条主线迭代：
 - 已过最佳赏味期但仍可食用的食材，建议里却写了过去的日期 → 调整鲜度文案并补 `bestBeforePassed` 边界测试；
 - 换菜后计划顶部仍显示“购物清单为空”的旧说明 → 抽取 `_build_notes()`，让换菜后同步重算说明与购物清单。
 
-**结果**：`127 passed in 9.83s`（见第四节与测试报告截图）。
+**结果**：127 条用例全部通过（本次本机运行输出 `127 passed in 13.28s`，见第四节与测试报告截图）。
 
 ### 问题 6：前端信息密度低，关键操作路径长
 
@@ -209,14 +209,14 @@ Beta 冲刺（12 月 7 日—12 月 19 日）我们围绕三条主线迭代：
 | 总协调官 | `tests/test_coordinator.py` | 8 | 四智能体顺序、计划与购物清单持久化、忌口覆盖、人数夹取、过期食材排除、空冰箱、会话恢复 |
 | 外部菜谱服务 | `tests/test_recipes_service.py` | 5 | 数据标准化、空关键词、成功缓存、离线缓存降级、无缓存告警 |
 | Alpha 计划器（回归） | `tests/test_planner.py` | 4 | 原有 4 条用例全部继续通过，保证 Alpha 功能不回退 |
-| **合计** | 10 个模块 | **127** | **127 passed，约 9.8 秒** |
+| **合计** | 10 个模块 | **127** | **127 passed，约 13 秒** |
 
 **运行方式**（在项目根目录）：
 
 ```bash
 python -m pytest -q --disable-warnings --junitxml=docs/junit.xml
 # .................... [100%]
-# 127 passed in 9.83s
+# 127 passed in 13.28s
 
 python scripts/build_test_report.py   # 由 docs/junit.xml 生成本报告的 HTML
 ```
