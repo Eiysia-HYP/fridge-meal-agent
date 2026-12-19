@@ -10,14 +10,14 @@
 
 | 入口 | 地址 |
 | --- | --- |
-| 🚀 公网演示（FastAPI 应用） | <https://30238e27dc6b7b9e-183-236-19-188.serveousercontent.com> |
+| 🚀 公网演示（FastAPI 应用） | <https://xdivga-ip-183-236-19-188.tunnelmole.net> |
 | 📝 博客园发布：《鲜知-beta冲刺》 | <https://www.cnblogs.com/ElysiaP/p/24023739> |
 | 📖 Beta 冲刺博客 | [docs/beta-blog.md](docs/beta-blog.md) · [HTML 版](https://eiysia-hyp.github.io/fridge-meal-agent/beta-blog.html) |
 | 🧪 自动化测试报告 | [docs/test-report.html](docs/test-report.html) |
 | 📦 代码仓库 | <https://github.com/Eiysia-HYP/fridge-meal-agent> |
 | 🖥️ 静态展示站（GitHub Pages） | <https://eiysia-hyp.github.io/fridge-meal-agent/> |
 
-> 公网演示通过 SSH 隧道映射本机服务，属于课程检查用的临时在线地址；如链接失效，可用下方「快速开始」在本地一键启动。首次启动会自动写入 21 种带鲜度状态的演示食材。
+> 公网演示通过 Tunnelmole 隧道映射本机服务，属于课程检查用的临时在线地址；如链接失效，可用下方「快速开始」在本地一键启动。首次启动会自动写入 21 种带鲜度状态的演示食材。
 
 ## 🎯 这个项目解决什么问题
 

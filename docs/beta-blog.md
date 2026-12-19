@@ -8,7 +8,7 @@
 | 团队名称 | 鲜知 |
 | 团队成员-学号 | 侯宇鹏-3124005133 |
 | 项目仓库 | https://github.com/Eiysia-HYP/fridge-meal-agent |
-| 在线体验 | https://30238e27dc6b7b9e-183-236-19-188.serveousercontent.com |
+| 在线体验 | https://xdivga-ip-183-236-19-188.tunnelmole.net |
 
 > 一句话介绍：**鲜知**是一个会算鲜度的冰箱多智能体：它记得冰箱里有什么、什么快过期、今晚先吃谁，并让 4 个智能体协同做出「清库存晚餐」。
 
@@ -254,8 +254,8 @@ python scripts/build_test_report.py   # 由 docs/junit.xml 生成本报告的 HT
 ## 六、部署、运行与链接
 
 - **GitHub 仓库**：https://github.com/Eiysia-HYP/fridge-meal-agent
-- **在线体验（公网演示）**：https://30238e27dc6b7b9e-183-236-19-188.serveousercontent.com
-  - 说明：通过 SSH 隧道将本机 FastAPI 服务临时映射到公网；如链接暂时不可用，可按下方步骤本地启动，或参看仓库 README 的“在线体验”小节。
+- **在线体验（公网演示）**：https://xdivga-ip-183-236-19-188.tunnelmole.net
+  - 说明：通过 Tunnelmole 隧道将本机 FastAPI 服务临时映射到公网；如链接暂时不可用，可按下方步骤本地启动，或参看仓库 README 的“在线体验”小节。
 - **展示与博客（GitHub Pages，静态展示）**：https://eiysia-hyp.github.io/fridge-meal-agent/（若已启用）
 - **本地启动**：
 
