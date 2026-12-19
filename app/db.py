@@ -7,12 +7,17 @@ from .config import settings
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS inventory (
-    id          INTEGER PRIMARY KEY AUTOINCREMENT,
-    name        TEXT NOT NULL UNIQUE,
-    quantity    REAL NOT NULL DEFAULT 0,
-    unit        TEXT NOT NULL DEFAULT '个',
-    expires_on  TEXT,
-    updated_at  TEXT NOT NULL
+    id              INTEGER PRIMARY KEY AUTOINCREMENT,
+    name            TEXT NOT NULL UNIQUE,
+    quantity        REAL NOT NULL DEFAULT 0,
+    unit            TEXT NOT NULL DEFAULT '个',
+    expires_on      TEXT,
+    updated_at      TEXT NOT NULL,
+    category        TEXT,
+    storage         TEXT,
+    stored_on       TEXT,
+    best_before     TEXT,
+    shelf_life_days INTEGER
 );
 
 CREATE TABLE IF NOT EXISTS sessions (
@@ -43,6 +48,15 @@ CREATE TABLE IF NOT EXISTS recipes_cache (
 );
 """
 
+# Alpha 的 inventory 表没有这些列，启动时自动 ALTER TABLE 做增量迁移
+INVENTORY_MIGRATIONS: tuple[tuple[str, str], ...] = (
+    ("category", "TEXT"),
+    ("storage", "TEXT"),
+    ("stored_on", "TEXT"),
+    ("best_before", "TEXT"),
+    ("shelf_life_days", "INTEGER"),
+)
+
 
 def _connect() -> sqlite3.Connection:
     Path(settings.db_path).parent.mkdir(parents=True, exist_ok=True)
@@ -69,3 +83,7 @@ def get_db() -> Iterator[sqlite3.Connection]:
 def init_db() -> None:
     with get_db() as conn:
         conn.executescript(SCHEMA)
+        existing = {row[1] for row in conn.execute("PRAGMA table_info(inventory)").fetchall()}
+        for column, decl in INVENTORY_MIGRATIONS:
+            if column not in existing:
+                conn.execute(f"ALTER TABLE inventory ADD COLUMN {column} {decl}")

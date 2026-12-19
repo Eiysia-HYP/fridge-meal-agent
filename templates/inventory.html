@@ -1,30 +1,201 @@
 {% extends "base.html" %}
-{% block title %}库存 · 冰箱食材管家{% endblock %}
+{% block title %}食材 · 鲜知 · 冰箱食材管家{% endblock %}
 
 {% block content %}
-<h1>冰箱库存</h1>
-<form method="post" action="/inventory/add" class="inline-form">
-  <input name="name" placeholder="食材名称" required />
-  <input name="quantity" type="number" step="0.1" placeholder="数量" required />
-  <input name="unit" placeholder="单位，如 个 / 克" />
-  <button type="submit">加入库存</button>
-</form>
+{% if added %}<div class="flash flash-ok">✅ 已把「{{ added }}」放进冰箱，并按本地保鲜知识库自动估算了保质期。</div>{% endif %}
+{% if updated %}<div class="flash flash-ok">✅ 已更新「{{ updated }}」的鲜度信息。</div>{% endif %}
+{% if deleted %}<div class="flash flash-ok">🧹 已删除「{{ deleted }}」。</div>{% endif %}
+{% if msg %}<div class="flash flash-ok">✅ {{ msg }}</div>{% endif %}
+{% if error %}<div class="flash flash-error">⚠️ {{ error }}</div>{% endif %}
 
-<table class="table">
-  <thead>
-    <tr><th>食材</th><th>数量</th><th>单位</th><th>更新时间</th></tr>
-  </thead>
-  <tbody>
-  {% for item in items %}
-    <tr>
-      <td>{{ item.name }}</td>
-      <td>{{ item.quantity }}</td>
-      <td>{{ item.unit }}</td>
-      <td>{{ item.updatedAt }}</td>
-    </tr>
-  {% else %}
-    <tr><td colspan="4">库存为空，先添加一些食材吧。</td></tr>
-  {% endfor %}
-  </tbody>
-</table>
+<div class="page-head">
+  <div>
+    <p class="eyebrow">FRIDGE INVENTORY</p>
+    <h1>我的冰箱</h1>
+    <p class="lead">录入食材，鲜度卫士会自动估算最佳赏味期与安全食用截止日。</p>
+  </div>
+  <div class="head-chips">
+    <span class="head-chip">在库 <b>{{ counts.total }}</b> 种</span>
+    <span class="head-chip head-chip-amber">临期 <b>{{ counts.expiring }}</b> 项</span>
+    <span class="head-chip head-chip-red">过期 <b>{{ counts.expired }}</b> 项</span>
+  </div>
+</div>
+
+<div class="inv-layout">
+  <aside class="panel add-panel">
+    <h2>➕ 录入食材</h2>
+    <p class="panel-desc">输入名称后自动匹配保鲜知识库，也可以手动调整日期与分类。</p>
+    <form method="post" action="/inventory/add" class="stack-form" id="addForm">
+      <label class="field field-full">
+        <span>食材名称</span>
+        <input name="name" id="foodName" list="foodSuggestions" placeholder="如：牛奶、西红柿" autocomplete="off" required>
+      </label>
+      <div class="field-row">
+        <label class="field"><span>数量</span><input name="quantity" type="number" step="0.1" min="0.1" placeholder="1" required></label>
+        <label class="field"><span>单位</span>
+          <select name="unit">
+            {% for u in ["个","盒","袋","瓶","把","根","颗","克","千克","毫升","升","杯","碗","瓣","条","只","片","朵","份"] %}<option>{{ u }}</option>{% endfor %}
+          </select>
+        </label>
+      </div>
+      <div class="field-row">
+        <label class="field"><span>分类</span>
+          <select name="category" id="foodCategory">
+            {% for c in categories %}<option>{{ c }}</option>{% endfor %}
+          </select>
+        </label>
+        <label class="field"><span>储存方式</span>
+          <select name="storage" id="foodStorage">
+            {% for s in storages %}<option>{{ s }}</option>{% endfor %}
+          </select>
+        </label>
+      </div>
+      <div class="field-row">
+        <label class="field"><span>入库日期</span><input name="stored_on" id="storedOn" type="date" value="{{ today }}"></label>
+        <label class="field"><span>保质期（天）</span><input name="shelf_life_days" id="shelfDays" type="number" min="1" placeholder="自动估算"></label>
+      </div>
+      <div class="hint-box" id="shelfHint">🧠 输入食材名，自动匹配分类与保鲜期</div>
+      <button class="btn btn-primary btn-block" type="submit">＋ 放进冰箱</button>
+    </form>
+    <datalist id="foodSuggestions">
+      {% for h in hints %}<option value="{{ h.name }}">{{ h.days }} 天</option>{% endfor %}
+    </datalist>
+    <div class="add-tip">
+      <strong>小提示</strong>
+      <p>保质期为「常见家庭储存条件」的估算，请结合包装日期与食材实际状态判断；变质请勿食用。</p>
+    </div>
+  </aside>
+
+  <section class="inv-main">
+    <div class="inv-toolbar">
+      <div class="filter-tabs" id="filterTabs">
+        <button type="button" class="filter-btn active" data-filter="all">全部 <b>{{ items|length }}</b></button>
+        <button type="button" class="filter-btn" data-filter="urgent">尽快吃 <b>{{ counts.urgent }}</b></button>
+        <button type="button" class="filter-btn" data-filter="soon">临期 <b>{{ counts.soon }}</b></button>
+        <button type="button" class="filter-btn" data-filter="fresh">新鲜 <b>{{ counts.fresh }}</b></button>
+        <button type="button" class="filter-btn" data-filter="expired">已过期 <b>{{ counts.expired }}</b></button>
+      </div>
+      <span class="inv-sort-note">已按到期时间排序</span>
+    </div>
+
+    <div class="inv-grid" id="invGrid">
+      {% for it in items %}
+      <article class="inv-card status-{{ it.status }}" data-status="{{ it.status }}">
+        <div class="inv-card-head">
+          <div class="food-avatar avatar-{{ it.status }}">{{ it.emoji }}</div>
+          <div class="inv-title">
+            <h3>{{ it.name }}</h3>
+            <p>{{ it.quantity|qty }} {{ it.unit }} · {{ it.category }} · {{ it.storage }}</p>
+          </div>
+          <span class="pill pill-{{ it.status }}">{{ it.statusLabel }}</span>
+        </div>
+        <div class="bar bar-{{ it.status }}"><i style="width: {{ it.freshnessPercent if it.freshnessPercent is not none else 40 }}%"></i></div>
+        <div class="inv-dates">
+          <span>入库 {{ it.storedOn }}</span>
+          <span>最佳 {{ it.bestBefore }}</span>
+          <span>最晚 {{ it.safeUntil }}</span>
+        </div>
+        <p class="inv-advice">{{ it.advice }}</p>
+        <div class="inv-actions">
+          <form method="post" action="/inventory/consume">
+            <input type="hidden" name="name" value="{{ it.name }}">
+            <input type="hidden" name="quantity" value="1">
+            <input type="hidden" name="next" value="/inventory">
+            <button class="btn-soft" type="submit">吃掉 1{{ it.unit }}</button>
+          </form>
+          <form method="post" action="/inventory/delete" onsubmit="return confirm('确定要删除「{{ it.name }}」吗？');">
+            <input type="hidden" name="name" value="{{ it.name }}">
+            <button class="btn-link danger" type="submit">删除</button>
+          </form>
+        </div>
+        <details class="edit-details">
+          <summary>编辑日期 / 数量</summary>
+          <form method="post" action="/inventory/update" class="edit-form">
+            <input type="hidden" name="name" value="{{ it.name }}">
+            <input type="hidden" name="next" value="/inventory">
+            <div class="field-row">
+              <label class="field"><span>数量</span><input name="quantity" type="number" step="0.1" min="0" value="{{ it.quantity|qty }}"></label>
+              <label class="field"><span>单位</span><input name="unit" value="{{ it.unit }}"></label>
+            </div>
+            <div class="field-row">
+              <label class="field"><span>分类</span>
+                <select name="category">
+                  {% for c in categories %}<option {{ 'selected' if c == it.category else '' }}>{{ c }}</option>{% endfor %}
+                </select>
+              </label>
+              <label class="field"><span>储存</span>
+                <select name="storage">
+                  {% for s in storages %}<option {{ 'selected' if s == it.storage else '' }}>{{ s }}</option>{% endfor %}
+                </select>
+              </label>
+            </div>
+            <div class="field-row">
+              <label class="field"><span>入库日期</span><input type="date" name="stored_on" value="{{ it.storedOn }}"></label>
+              <label class="field"><span>保质期（天）</span><input type="number" min="1" name="shelf_life_days" value="{{ it.shelfLifeDays }}"></label>
+            </div>
+            <button class="btn btn-primary btn-small" type="submit">保存修改</button>
+          </form>
+        </details>
+      </article>
+      {% endfor %}
+    </div>
+    {% if not items %}<div class="empty-state">冰箱还是空的，从左侧录入第一份食材吧。</div>{% endif %}
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  const hints = {{ hints|tojson }};
+  const nameInput = document.getElementById("foodName");
+  const categorySel = document.getElementById("foodCategory");
+  const storageSel = document.getElementById("foodStorage");
+  const shelfDays = document.getElementById("shelfDays");
+  const hintBox = document.getElementById("shelfHint");
+  const byName = {};
+  hints.forEach((h) => { byName[h.name] = h; });
+
+  function findHint(name) {
+    if (!name) return null;
+    if (byName[name]) return byName[name];
+    let best = null;
+    let bestLen = 0;
+    for (const h of hints) {
+      for (const kw of h.keywords) {
+        if (name.indexOf(kw) >= 0 && kw.length > bestLen) { best = h; bestLen = kw.length; }
+      }
+    }
+    return best;
+  }
+
+  function applyHint() {
+    const h = findHint(nameInput.value.trim());
+    if (!h) {
+      shelfDays.placeholder = "自动估算";
+      hintBox.textContent = "🧠 输入食材名，自动匹配分类与保鲜期";
+      return;
+    }
+    if (categorySel) categorySel.value = h.category;
+    if (storageSel) storageSel.value = h.storage;
+    shelfDays.placeholder = "自动估算（约 " + h.days + " 天）";
+    hintBox.textContent = "🧠 " + nameInput.value.trim() + " · " + h.storage + "保存约 " + h.days + " 天（最佳赏味约 " + h.bestDays + " 天）。" + h.tip;
+  }
+
+  nameInput.addEventListener("input", applyHint);
+
+  const tabs = document.querySelectorAll(".filter-btn");
+  const cards = document.querySelectorAll(".inv-card");
+  tabs.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      tabs.forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      const filter = btn.dataset.filter;
+      cards.forEach((card) => {
+        card.style.display = (filter === "all" || card.dataset.status === filter) ? "" : "none";
+      });
+    });
+  });
+})();
+</script>
 {% endblock %}

@@ -1,29 +1,117 @@
 {% extends "base.html" %}
-{% block title %}菜谱 · 冰箱食材管家{% endblock %}
+{% block title %}菜谱 · 鲜知 · 冰箱食材管家{% endblock %}
 
 {% block content %}
-<h1>菜谱搜索</h1>
-<form method="get" action="/recipes" class="inline-form">
-  <input name="q" value="{{ q }}" placeholder="菜名或食材，如 chicken / egg / tomato" />
-  <button type="submit">搜索</button>
+<div class="page-head">
+  <div>
+    <p class="eyebrow">RECIPE MATCH</p>
+    <h1>今天能做什么？</h1>
+    <p class="lead">根据当前可食用库存的匹配度与临期食材优先排序，{{ total }} 道本地中文家常菜谱实时为你打分。</p>
+  </div>
+  <div class="head-chips">
+    <span class="head-chip">🔥 临期优先</span>
+    <span class="head-chip">🚫 忌口硬约束</span>
+    <span class="head-chip">🥬 本地菜谱库</span>
+  </div>
+</div>
+
+<form class="search-form" method="get" action="/recipes">
+  <input name="q" value="{{ q }}" placeholder="搜索菜名或食材，如：鸡蛋、豆腐、鱼、西红柿" autocomplete="off">
+  <button class="btn btn-primary" type="submit">🔍 搜索</button>
 </form>
 
-{% if warning %}<p class="warning">{{ warning }}</p>{% endif %}
-{% if source %}<p class="muted">数据来源：{{ source }}</p>{% endif %}
+<p class="recipe-meta">
+  {% if q %}
+  「{{ q }}」的本地菜谱搜索结果：共 {{ cards|length }} 道
+  {% else %}
+  按「{{ usableCount }} 种可用食材」匹配排序 · 共 {{ cards|length }} 道推荐
+  {% endif %}
+</p>
 
-<div class="cards">
-{% for recipe in recipes %}
-  <article class="card">
-    <h3>{{ recipe.name }}</h3>
-    <p class="muted">{{ recipe.category }} · {{ recipe.area }}</p>
-    <ul class="ingredients">
-      {% for ing in recipe.ingredients %}
-      <li>{{ ing.name }} {{ ing.measure }}</li>
-      {% endfor %}
-    </ul>
+<div class="recipe-grid">
+  {% for c in cards %}
+  {% set r = c.recipe %}
+  {% set m = c.match %}
+  <article class="recipe-card">
+    <div class="recipe-top">
+      <span class="match-badge">{{ m.coverage }}% 食材匹配</span>
+      <span class="recipe-time">⏱ {{ r.time }} · {{ r.difficulty }}</span>
+    </div>
+    <h3>{{ r.name }}</h3>
+    <p class="recipe-role">{{ r.role }} · {{ r.category }} · {{ r.area }}</p>
+    <div class="dish-tags">{% for t in r.tags %}<span># {{ t }}</span>{% endfor %}</div>
+    {% if m.usesExpiring %}
+    <div class="expiring-used"><span class="fire">🔥</span> 可消耗临期：{% for n in m.usesExpiring %}<span class="used-chip">{{ n }}</span>{% endfor %}</div>
+    {% endif %}
+    <div class="chips">
+      {% for h in m.have %}<span class="chip chip-have">{{ h.name }}</span>{% endfor %}
+      {% for x in m.missing %}<span class="chip chip-miss">缺 {{ x.name }}</span>{% endfor %}
+      {% for x in m.optionalMissing %}<span class="chip chip-optional">{{ x.name }}</span>{% endfor %}
+    </div>
+    <p class="recipe-reason">{{ c.reason }}</p>
+    <details class="recipe-steps">
+      <summary>查看做法</summary>
+      <ol class="steps">
+        {% for step in r.steps %}<li>{{ step }}</li>{% endfor %}
+      </ol>
+    </details>
   </article>
-{% else %}
-  {% if q %}<p>没有找到相关菜谱。</p>{% endif %}
-{% endfor %}
+  {% else %}
+  <div class="empty-state" style="grid-column:1/-1;">没有找到相关菜谱，换个关键词试试，例如「鸡蛋」「豆腐」「鱼」「西红柿」。</div>
+  {% endfor %}
 </div>
+
+{% if q %}
+<section class="external-section">
+  <h2 class="section-title">🌍 更多来自 TheMealDB 的菜谱</h2>
+  <p class="panel-desc">本地菜谱不够？还可以从外部菜谱服务补充西式菜谱。接口不可用时会自动使用缓存，并明确提示。</p>
+  <div id="externalResults" class="external-grid"><div class="loading">正在请求 TheMealDB…</div></div>
+</section>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if q %}
+<script>
+(function () {
+  const q = {{ q|tojson }};
+  const holder = document.getElementById("externalResults");
+  if (!holder) return;
+
+  function textEl(tag, className, text) {
+    const el = document.createElement(tag);
+    if (className) el.className = className;
+    el.textContent = text;
+    return el;
+  }
+
+  function render(data) {
+    holder.innerHTML = "";
+    if (data.warning) holder.appendChild(textEl("div", "warning-box", data.warning));
+    const recipes = data.recipes || [];
+    if (!recipes.length && !data.warning) {
+      holder.appendChild(textEl("div", "loading", "TheMealDB 没有找到相关菜谱，试试其他英文关键词（如 chicken / egg / fish）。"));
+      return;
+    }
+    recipes.forEach(function (r) {
+      const card = document.createElement("article");
+      card.className = "external-card";
+      card.appendChild(textEl("h4", "", r.name || "Untitled"));
+      card.appendChild(textEl("p", "", (r.category || "") + " · " + (r.area || "") + " · 数据来源：" + (data.source || "TheMealDB")));
+      const names = (r.ingredients || []).slice(0, 8).map(function (i) { return i.name; }).join("、");
+      card.appendChild(textEl("p", "", "主要食材：" + (names || "—")));
+      holder.appendChild(card);
+    });
+  }
+
+  fetch("/api/recipes/external?q=" + encodeURIComponent(q))
+    .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    .then(render)
+    .catch(function (err) {
+      holder.innerHTML = "";
+      holder.appendChild(textEl("div", "warning-box", "TheMealDB 暂时不可用：" + err.message + "。本地菜谱仍可正常使用。"));
+    });
+})();
+</script>
+{% endif %}
 {% endblock %}

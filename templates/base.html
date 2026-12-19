@@ -3,19 +3,38 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>{% block title %}冰箱食材管家{% endblock %}</title>
+  <title>{% block title %}鲜知 · 冰箱食材管家{% endblock %}</title>
   <link rel="stylesheet" href="/static/style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%231F7A4D'/><text x='50' y='69' font-size='58' text-anchor='middle' fill='%23E4F7BD' font-family='sans-serif' font-weight='bold'>鲜</text></svg>" />
 </head>
-<body>
+<body class="{% block bodyclass %}{% endblock %}">
   <header class="topbar">
-    <a class="brand" href="/chat">🧊 冰箱食材管家</a>
-    <nav>
-      <a href="/chat">聊天</a>
-      <a href="/inventory">库存</a>
-      <a href="/recipes">菜谱</a>
-    </nav>
+    <div class="topbar-inner">
+      <a class="brand" href="/">
+        <span class="brand-mark">鲜</span>
+        <span class="brand-text"><strong>鲜知</strong><small>冰箱食材管家</small></span>
+      </a>
+      <nav class="mainnav" aria-label="主导航">
+        <a href="/" class="{{ 'active' if active == 'home' else '' }}">今日</a>
+        <a href="/inventory" class="{{ 'active' if active == 'inventory' else '' }}">食材</a>
+        <a href="/recipes" class="{{ 'active' if active == 'recipes' else '' }}">菜谱</a>
+        <a href="/health" class="{{ 'active' if active == 'health' else '' }}">健康</a>
+        <a href="/chat" class="{{ 'active' if active == 'chat' else '' }}">对话</a>
+      </nav>
+      <a class="nav-cta" href="/dinner">🍽️ 清库存晚餐</a>
+    </div>
   </header>
-  <main class="page">{% block content %}{% endblock %}</main>
+
+  <main class="page">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <span class="footer-brand">🥬 鲜知 · 让冰箱里的每一份新鲜都不被辜负</span>
+      <span class="footer-meta">多智能体协同 · 鲜度引擎 · 膳食指南（2022） · Beta 0.2</span>
+    </div>
+  </footer>
   {% block scripts %}{% endblock %}
 </body>
 </html>

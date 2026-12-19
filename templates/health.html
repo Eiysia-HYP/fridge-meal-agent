@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}健康 · 鲜知 · 冰箱食材管家{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">NUTRITION COACH</p>
+    <h1>营养健康师</h1>
+    <p class="lead">按《中国居民膳食指南（2022）》一般人群每日推荐量，看看你的冰箱能为身体提供怎样的食材结构。</p>
+  </div>
+  <div class="head-chips">
+    <span class="head-chip">📅 {{ today }}</span>
+    <span class="head-chip">🥗 已排除过期食材</span>
+    <span class="head-chip head-chip-amber">💚 {{ health.level }}</span>
+  </div>
+</div>
+
+<section class="health-hero">
+  <div class="big-ring" style="--score: {{ health.score }};">
+    <div><strong>{{ health.score }}</strong><span>/ 100</span></div>
+  </div>
+  <div class="health-hero-copy">
+    <p class="eyebrow">BALANCED DIET SCORE</p>
+    <h2>{{ health.levelEmoji }} {{ health.level }}</h2>
+    <p>{{ health.summary }}</p>
+    <div class="guide-note">📖 参考《中国居民膳食指南（2022）》一般人群膳食指南 · 按当前库存可提供的食材结构估算，已剔除过期食材</div>
+  </div>
+</section>
+
+<div class="group-grid">
+  {% for g in health.groups %}
+  {% set pill = 'fresh' if g.status == '充足' else ('soon' if g.status == '略少' else ('urgent' if g.status == '不足' else 'unknown')) %}
+  <article class="group-card">
+    <div class="group-head">
+      <span class="group-emoji">{{ g.emoji }}</span>
+      <div>
+        <h3>{{ g.label }}</h3>
+        <p>{{ g.guide }}</p>
+      </div>
+      <span class="pill pill-{{ pill }}">{{ g.status }}</span>
+    </div>
+    <div class="group-figures">
+      <strong>{{ g.grams|qty }}<small> g</small></strong>
+      <span>推荐 {{ g.recommendedMin }}–{{ g.recommendedMax }} g / 天</span>
+    </div>
+    <div class="bar bar-health"><i style="width: {{ g.percent }}%"></i></div>
+    <div class="group-items">
+      {% if g['items'] %}
+      来自：{% for name in g['items'] %}<span>{{ name }}</span>{% endfor %}
+      {% else %}
+      <span class="muted">库存中暂无</span>
+      {% endif %}
+    </div>
+    <p class="group-advice">{{ g.advice }}</p>
+  </article>
+  {% endfor %}
+</div>
+
+<section class="panel tips-panel">
+  <h2>🥗 营养师的今日建议</h2>
+  <ol class="tips-list">
+    {% for tip in health.tips %}
+    <li><span>{{ loop.index }}</span><p>{{ tip }}</p></li>
+    {% endfor %}
+  </ol>
+  <p class="disclaimer">{{ health.disclaimer }}{% if health.otherItems %} 库存中的{{ health.otherItems|join('、') }}属于调味品/其他，不参与六类食材评分。{% endif %}</p>
+</section>
+{% endblock %}

@@ -1,15 +1,17 @@
-"""独立启动的 MCP Server：python -m app.mcp_server"""
+"""独立启动的 MCP Server：python -m app.mcp_server
 
+把与聊天 Agent 同一套的库存 / 鲜度 / 菜谱 / 营养 / 计划能力暴露为 MCP 工具。
+"""
 from fastmcp import FastMCP
 
-from .services import inventory, planner, recipes
+from .services import coordinator, inventory, recipes, shelf_life
 
 mcp = FastMCP("fridge-meal-agent")
 
 
 @mcp.tool()
 def get_inventory(name: str | None = None) -> list[dict]:
-    """查询冰箱库存，name 可选，用于模糊过滤食材名。"""
+    """查询冰箱库存（含剩余天数、鲜度状态），name 可选，用于模糊过滤食材名。"""
     return inventory.list_items(name)
 
 
@@ -26,31 +28,36 @@ def remove_inventory(name: str, quantity: float) -> dict:
 
 
 @mcp.tool()
+def get_freshness_report() -> dict:
+    """鲜度扫描：返回过期/临期食材与今日先吃榜。"""
+    return shelf_life.freshness_report(inventory.list_items())
+
+
+@mcp.tool()
+def get_health_advice() -> dict:
+    """按《中国居民膳食指南（2022）》评估库存的膳食结构。"""
+    return coordinator.health_report(inventory.list_items())
+
+
+@mcp.tool()
 def search_recipes(keyword: str, limit: int = 5) -> dict:
     """调用 TheMealDB 搜索菜谱，失败时自动降级到本地缓存。"""
     return recipes.search_recipes(keyword, limit)
 
 
 @mcp.tool()
-def generate_meal_plan(
-    keywords: list[str],
+def plan_rescue_dinner(
     people: int = 2,
     avoid: list[str] | None = None,
     preference: str | None = None,
+    keywords: list[str] | None = None,
 ) -> dict:
-    """结合库存和菜谱生成一顿饭的计划，并附带购物清单。"""
-    found, warnings = [], []
-    for kw in keywords:
-        result = recipes.search_recipes(kw, limit=5)
-        if result.get("warning"):
-            warnings.append(result["warning"])
-        found.extend(result.get("recipes", []))
-    plan = planner.generate_meal_plan(
-        found, inventory.list_items(), people, avoid or [], preference
+    """一键清库存晚餐：临期优先，输出主菜/配菜/主食或汤、购物清单与营养点评。"""
+    result = coordinator.run_dinner(
+        "mcp", people=people, avoid=avoid or [], preference=preference,
+        keywords=keywords, persist=False,
     )
-    if warnings:
-        plan["warnings"] = warnings
-    return plan
+    return result["plan"]
 
 
 if __name__ == "__main__":

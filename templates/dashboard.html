@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+{% block title %}今日 · 鲜知 · 冰箱食材管家{% endblock %}
+
+{% block content %}
+{% set fresh = overview.freshness %}
+{% set health = overview.health %}
+{% set counts = fresh.counts %}
+
+{% if msg %}<div class="flash flash-ok">✅ {{ msg }}</div>{% endif %}
+{% if error %}<div class="flash flash-error">⚠️ {{ error }}</div>{% endif %}
+
+<section class="hero">
+  <div class="hero-copy">
+    <p class="eyebrow eyebrow-light">{{ overview.todayLabel }} · 鲜度日报</p>
+    <h1>{{ overview.greeting }}，<br><span>今晚先吃掉什么？</span></h1>
+    <p class="hero-sub">{{ fresh.summary }}</p>
+    <div class="hero-actions">
+      <a class="btn btn-lime" href="/dinner">🍽️ 一键清库存晚餐</a>
+      <a class="btn btn-ghost-light" href="/chat">💬 问问冰箱</a>
+    </div>
+    <p class="hero-foot">鲜度卫士 · 菜谱规划师 · 营养健康师 · 购物助手，四个智能体协同开工</p>
+  </div>
+  <div class="hero-art" aria-hidden="true">
+    <div class="fresh-ring" style="--score: {{ fresh.freshScore }};">
+      <div class="fresh-ring-inner">
+        <strong>{{ fresh.freshScore }}</strong>
+        <span>冰箱新鲜度</span>
+      </div>
+    </div>
+    {% for it in fresh.alerts[:3] %}
+    <div class="float-chip float-{{ it.status }} chip-{{ loop.index }}">
+      <span>{{ it.emoji }}</span>
+      <div><b>{{ it.name }}</b><small>{{ it.statusLabel }}</small></div>
+    </div>
+    {% endfor %}
+    {% if not fresh.alerts %}
+    <div class="float-chip chip-1">
+      <span>🥬</span>
+      <div><b>状态很好</b><small>暂无临期警报</small></div>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="stats-row" aria-label="冰箱概览">
+  <div class="stat-card">
+    <div class="stat-icon tone-green">🧊</div>
+    <div>
+      <div class="stat-num">{{ counts.total }}</div>
+      <div class="stat-label">在库食材 <span>种</span></div>
+      <div class="stat-note">其中 {{ overview.usableCount }} 种可食用</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon tone-amber">⏰</div>
+    <div>
+      <div class="stat-num">{{ counts.expiring }}</div>
+      <div class="stat-label">请优先吃 <span>项</span></div>
+      <div class="stat-note">
+        {% if fresh.eatFirst %}最紧急：{{ fresh.eatFirst[0].name }} · {{ fresh.eatFirst[0].statusLabel }}{% else %}暂无临期食材{% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon tone-red">🧹</div>
+    <div>
+      <div class="stat-num">{{ counts.expired }}</div>
+      <div class="stat-label">已过期 <span>项</span></div>
+      <div class="stat-note">{% if counts.expired %}请勿食用，尽快清理{% else %}零过期，做得很好{% endif %}</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon tone-lime">💚</div>
+    <div>
+      <div class="stat-num">{{ health.score }}<small> 分</small></div>
+      <div class="stat-label">膳食均衡分</div>
+      <div class="stat-note">{{ health.level }} · 按膳食指南评估</div>
+    </div>
+  </div>
+</section>
+
+{% if fresh.discard %}
+<div class="alert-strip">
+  <div class="alert-strip-icon">🧹</div>
+  <div class="alert-strip-body">
+    <strong>清理警报：{{ fresh.discard|length }} 项食材已过期</strong>
+    <div class="alert-chips">
+      {% for it in fresh.discard %}
+      <span class="alert-chip">{{ it.emoji }} {{ it.name }} · {{ it.statusLabel }}</span>
+      {% endfor %}
+    </div>
+  </div>
+  <span class="alert-tip">请勿食用，尽快清理并检查同区域食材</span>
+</div>
+{% endif %}
+
+<div class="dash-grid">
+  <section class="panel">
+    <div class="panel-head">
+      <div>
+        <p class="eyebrow">EAT FIRST</p>
+        <h2>今日先吃榜</h2>
+      </div>
+      <a class="text-link" href="/inventory">全部食材 →</a>
+    </div>
+    <p class="panel-desc">按到期时间从近到远排序。建议食用截止日＝最佳赏味期，最晚＝安全食用期限。</p>
+
+    {% if fresh.eatFirst %}
+    <div class="eat-list">
+      {% for it in fresh.eatFirst[:6] %}
+      <div class="eat-row">
+        <div class="food-avatar avatar-{{ it.status }}">{{ it.emoji }}</div>
+        <div class="eat-info">
+          <div class="eat-title">
+            <strong>{{ it.name }}</strong>
+            <span class="pill pill-{{ it.status }}">{{ it.statusLabel }}</span>
+          </div>
+          <div class="eat-meta">{{ it.quantity|qty }}{{ it.unit }} · {% if it.bestBeforePassed %}已过最佳赏味期，请尽快吃{% else %}建议 {{ it.recommendedEatBy }} 前吃完{% endif %} · 最晚 {{ it.safeUntil }}</div>
+          <div class="bar bar-{{ it.status }}"><i style="width: {{ it.freshnessPercent if it.freshnessPercent is not none else 40 }}%"></i></div>
+        </div>
+        <form method="post" action="/inventory/consume" class="consume-form">
+          <input type="hidden" name="name" value="{{ it.name }}">
+          <input type="hidden" name="quantity" value="1">
+          <input type="hidden" name="next" value="/">
+          <button class="btn-soft" type="submit">吃掉 1{{ it.unit }}</button>
+        </form>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">没有可食用的食材了。去 <a href="/inventory">食材页面</a> 录入一些新鲜食材吧。</div>
+    {% endif %}
+
+    <div class="legend">
+      <span><i class="dot dot-urgent"></i>今明到期</span>
+      <span><i class="dot dot-soon"></i>3 天内到期</span>
+      <span><i class="dot dot-fresh"></i>新鲜</span>
+      <span><i class="dot dot-expired"></i>已过期</span>
+    </div>
+  </section>
+
+  <aside class="panel panel-agents">
+    <div class="panel-head">
+      <div>
+        <p class="eyebrow">MULTI-AGENT</p>
+        <h2>智能体协同中</h2>
+      </div>
+      <span class="live-dot"><i></i>LIVE</span>
+    </div>
+    <ol class="agent-list">
+      {% for a in overview.agents %}
+      <li class="agent-item">
+        <div class="agent-icon agent-icon-{{ a.key }}">{{ a.icon }}</div>
+        <div class="agent-body">
+          <div class="agent-name">{{ a.name }} <span>{{ a.role }}</span></div>
+          <p class="agent-summary">{{ a.summary }}</p>
+          <p class="agent-detail">{{ a.detail }}</p>
+        </div>
+      </li>
+      {% endfor %}
+    </ol>
+    <a class="agent-cta" href="/dinner">看它们如何一起做一顿饭 <span>→</span></a>
+    <p class="engine-note">本地协同引擎已就绪 · 无需 API Key，配置 Key 自动升级大模型规划</p>
+  </aside>
+</div>
+
+{% if overview.topRecipes %}
+<section class="peek-section">
+  <div class="section-head">
+    <div>
+      <p class="eyebrow">TONIGHT'S PICKS</p>
+      <h2>临期食材，今晚就能消灭</h2>
+    </div>
+    <a class="text-link" href="/recipes">全部菜谱 →</a>
+  </div>
+  <div class="peek-grid">
+    {% for r in overview.topRecipes %}
+    <a class="peek-card" href="/dinner">
+      <div class="peek-top">
+        <span class="pill pill-soon">匹配 {{ r.coverage }}%</span>
+        <span class="peek-time">⏱ {{ r.time }}</span>
+      </div>
+      <h3>{{ r.name }}</h3>
+      <p class="peek-reason">{{ r.reason }}</p>
+      <div class="peek-tags">{% for t in r.tags %}<span># {{ t }}</span>{% endfor %}</div>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}

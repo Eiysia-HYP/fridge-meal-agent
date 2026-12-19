@@ -1,26 +1,69 @@
 {% extends "base.html" %}
-{% block title %}聊天 · 冰箱食材管家{% endblock %}
+{% block title %}对话 · 鲜知 · 冰箱食材管家{% endblock %}
 
 {% block content %}
-<section class="chat-shell">
-  <div id="messages" class="messages">
-    <div class="msg assistant">
-      <div class="bubble">
-        你好，我是冰箱食材管家。你可以问我「冰箱里还有什么」「今晚两个人吃，忌辣，推荐三道菜」，也可以说「把主菜换成鱼」。
+<div class="page-head">
+  <div>
+    <p class="eyebrow">CHAT WITH YOUR FRIDGE</p>
+    <h1>和冰箱聊聊</h1>
+    <p class="lead">直接说人话：问库存、问临期、要一份晚餐。没有 API Key 也能用；配置了模型 Key 后会自动升级为大模型 Function Calling。</p>
+  </div>
+  <div class="head-chips">
+    <span class="head-chip">🧠 4 个智能体在线</span>
+    <span class="head-chip" id="engineChip">本地协同引擎</span>
+  </div>
+</div>
+
+<div class="chat-layout">
+  <section class="chat-shell">
+    <div id="messages" class="messages">
+      <div class="msg assistant">
+        <div class="avatar-bot">🧊</div>
+        <div class="assistant-content">
+          <div class="bubble">你好，我是鲜知 👋
+可以问我「冰箱里还有什么」「什么快过期了」「今晚两个人吃什么？忌辣」「我今天的营养均衡吗」，也可以说「把主菜换成鱼」。</div>
+        </div>
       </div>
     </div>
-  </div>
 
-  <div class="composer">
-    <button id="voiceBtn" class="ghost" type="button" title="语音输入">🎙️</button>
-    <textarea id="message" rows="1" placeholder="例如：今晚两个人吃，忌辣，用现有食材推荐三道菜"></textarea>
-    <button id="sendBtn" type="button">发送</button>
-  </div>
+    <div class="suggestions" id="suggestions">
+      <button type="button" data-say="什么快过期了？">⏰ 什么快过期了？</button>
+      <button type="button" data-say="今晚两个人吃什么？忌辣">🍽️ 今晚吃什么（2 人 · 忌辣）</button>
+      <button type="button" data-say="我今天的营养均衡吗？">💚 营养均衡吗？</button>
+      <button type="button" data-say="冰箱里还有什么？">🧊 冰箱里还有什么？</button>
+      <button type="button" data-say="生成购物清单">🛒 生成购物清单</button>
+    </div>
 
-  <label class="speak-toggle">
-    <input type="checkbox" id="speakToggle" /> 朗读 Agent 回复
-  </label>
-</section>
+    <div class="composer">
+      <button id="voiceBtn" class="icon-btn" type="button" title="语音输入">🎙️</button>
+      <textarea id="message" rows="1" placeholder="例如：今晚两个人吃什么？忌辣" aria-label="输入消息"></textarea>
+      <button id="sendBtn" class="btn btn-primary" type="button">发送</button>
+    </div>
+
+    <div class="chat-foot">
+      <label class="speak-toggle"><input type="checkbox" id="speakToggle"> 朗读 Agent 回复</label>
+      <span id="engineNote">当前引擎：本地协同引擎（无需 API Key）</span>
+    </div>
+  </section>
+
+  <aside class="chat-side">
+    <div class="side-card">
+      <p class="eyebrow">YOUR TEAM</p>
+      <h3>冰箱里的 4 位专家</h3>
+      <ul class="team-list">
+        <li><span class="team-icon amber">⏰</span><div><b>鲜度卫士</b><small>保质期扫描 · 今日先吃榜</small></div></li>
+        <li><span class="team-icon green">👩‍🍳</span><div><b>菜谱规划师</b><small>临期优先 · 忌口硬约束</small></div></li>
+        <li><span class="team-icon mint">💚</span><div><b>营养健康师</b><small>膳食指南 · 库存结构评估</small></div></li>
+        <li><span class="team-icon blue">🛒</span><div><b>购物助手</b><small>计划所需 − 现有库存</small></div></li>
+      </ul>
+    </div>
+    <div class="side-card side-tip">
+      <h4>💡 它听得懂这些</h4>
+      <p>库存查询、临期提醒、营养评估、晚餐推荐、购物清单、加减食材、换菜。</p>
+      <p class="side-tip-note">配置 DASHSCOPE_API_KEY（或任意 OpenAI 兼容模型）后自动启用大模型 Function Calling；无 Key 或模型失败时由本地协同引擎接管。</p>
+    </div>
+  </aside>
+</div>
 {% endblock %}
 
 {% block scripts %}

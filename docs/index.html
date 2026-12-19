@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>鲜知 · 冰箱食材管家 · Beta 冲刺展示</title>
+<style>
+:root { --ink:#17271c; --muted:#6e7d72; --brand:#1f7a4d; --lime:#d7f48c; --line:rgba(30,60,40,.10); }
+* { box-sizing:border-box; }
+body { margin:0; color:var(--ink); background:radial-gradient(1100px 600px at 88% -8%,#e4f2cb 0%,transparent 58%),radial-gradient(900px 520px at -8% 6%,#fbf2d8 0%,transparent 54%),#f5f7ee;
+       font-family:"Inter","PingFang SC","Microsoft YaHei",system-ui,sans-serif; line-height:1.6; }
+a { color:inherit; text-decoration:none; }
+.wrap { max-width:1180px; margin:0 auto; padding:28px 24px 60px; }
+.top { display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap; margin-bottom:22px; }
+.brand { display:flex; align-items:center; gap:10px; font-weight:800; font-size:19px; }
+.mark { width:40px; height:40px; border-radius:13px; display:grid; place-items:center; background:linear-gradient(145deg,#2b9a63,#17623e); color:#e8fbc4; font-size:21px; font-family:"STKaiti","KaiTi",serif; }
+.topnav { display:flex; gap:18px; font-size:13px; color:var(--muted); font-weight:600; flex-wrap:wrap; }
+.hero { position:relative; overflow:hidden; border-radius:32px; padding:46px 50px 44px; color:#fff; background:linear-gradient(125deg,#123b28 0%,#1b5336 48%,#2b6b3a 100%); box-shadow:0 24px 60px rgba(18,60,35,.22); }
+.hero::before { content:""; position:absolute; right:-90px; top:-140px; width:520px; height:520px; border-radius:50%; background:radial-gradient(circle,rgba(210,249,157,.22),transparent 65%); }
+.eyebrow { margin:0 0 8px; color:#c7e99a; font-size:11px; font-weight:800; letter-spacing:2.6px; text-transform:uppercase; }
+.hero h1 { margin:0 0 14px; font-size:clamp(36px,4.4vw,56px); line-height:1.14; letter-spacing:-1.6px; }
+.hero h1 span { color:#d7f48c; }
+.hero p { margin:0; max-width:640px; color:rgba(255,255,255,.82); font-size:16px; }
+.hero-badges { display:flex; gap:8px; flex-wrap:wrap; margin-top:20px; }
+.hero-badges span { border:1px solid rgba(255,255,255,.2); background:rgba(255,255,255,.08); border-radius:999px; padding:6px 14px; font-size:12px; color:#d7f2c8; font-weight:600; }
+.hero-actions { display:flex; gap:12px; flex-wrap:wrap; margin-top:26px; position:relative; z-index:1; }
+.btn { display:inline-flex; align-items:center; gap:6px; padding:12px 22px; border-radius:999px; font-weight:700; font-size:14px; }
+.btn-lime { background:#d7f48c; color:#18361f; } .btn-ghost { background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.28); color:#fff; }
+.shot { margin-top:26px; border-radius:24px; overflow:hidden; border:1px solid var(--line); box-shadow:0 24px 60px rgba(18,60,35,.16); background:#fff; }
+.shot img { display:block; width:100%; height:auto; }
+.stats { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin:20px 0 26px; }
+.stat { background:#fff; border:1px solid var(--line); border-radius:22px; padding:18px 22px; box-shadow:0 8px 24px rgba(26,63,39,.06); }
+.stat strong { display:block; font-size:32px; line-height:1.2; letter-spacing:-.8px; } .stat span { font-size:12.5px; color:var(--muted); font-weight:600; }
+.cards { display:grid; grid-template-columns:repeat(2,1fr); gap:16px; }
+.card { display:block; background:#fff; border:1px solid var(--line); border-radius:22px; padding:22px 24px; box-shadow:0 8px 24px rgba(26,63,39,.06); transition:.2s; }
+.card:hover { transform:translateY(-3px); box-shadow:0 18px 40px rgba(26,63,39,.12); }
+.card .emoji { font-size:25px; } .card h2 { font-size:20px; margin:6px 0 4px; letter-spacing:-.3px; }
+.card p { font-size:13px; color:var(--muted); margin:0; }
+.card .go { display:inline-block; margin-top:12px; font-size:12px; font-weight:800; color:var(--brand); }
+.foot { margin-top:30px; font-size:12px; color:var(--muted); display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+@media (max-width:900px) { .stats { grid-template-columns:1fr 1fr; } .cards { grid-template-columns:1fr; } .hero { padding:30px 24px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="brand" href="index.html"><span class="mark">鲜</span>鲜知 · 冰箱食材管家</a>
+    <nav class="topnav">
+      <a href="beta-blog.html">Beta 博客</a><a href="test-report.html">测试报告</a>
+      <a href="beta-blog.md">Markdown 原稿</a><a href="https://github.com/Eiysia-HYP/fridge-meal-agent">GitHub 仓库</a>
+    </nav>
+  </div>
+
+  <section class="hero">
+    <p class="eyebrow">SOFTWARE ENGINEERING · BETA SPRINT · 2026</p>
+    <h1>会算鲜度的<br><span>冰箱多智能体</span></h1>
+    <p>鲜知记得冰箱里有什么、什么快过期、今晚先吃谁。四个智能体——鲜度卫士、菜谱规划师、营养健康师、购物助手——在一次点击中协同完成一桌「清库存晚餐」。</p>
+    <div class="hero-badges"><span>⏰ 47 条保鲜规则</span><span>👩‍🍳 27 道本地菜谱</span><span>🧪 127 条自动化测试</span><span>🧠 本地 + 大模型双引擎</span></div>
+    <div class="hero-actions">
+      <a class="btn btn-lime" href="https://30238e27dc6b7b9e-183-236-19-188.serveousercontent.com">🚀 打开在线应用</a>
+      <a class="btn btn-ghost" href="beta-blog.html">📖 阅读 Beta 冲刺博客</a>
+      <a class="btn btn-ghost" href="test-report.html">🧪 查看测试报告</a>
+    </div>
+  </section>
+
+  <div class="shot"><img src="screenshots/02-dashboard-fold.png" alt="鲜知今日仪表盘截图"></div>
+
+  <div class="stats">
+    <div class="stat"><strong>47</strong><span>保鲜规则 · 140 个食材关键词</span></div>
+    <div class="stat"><strong>27</strong><span>本地中文家常菜谱</span></div>
+    <div class="stat"><strong>127</strong><span>自动化测试用例 · 全部通过</span></div>
+    <div class="stat"><strong>6</strong><span>页面 · 响应式 · 双引擎</span></div>
+  </div>
+
+  <div class="cards">
+    <a class="card" href="beta-blog.html"><span class="emoji">📖</span><h2>鲜知-beta冲刺</h2><p>Alpha 遗留问题的探索与解决、6 大特色功能截图、127 条测试、协作记录与成员体会。</p><span class="go">阅读博客 →</span></a>
+    <a class="card" href="test-report.html"><span class="emoji">🧪</span><h2>自动化测试报告</h2><p>pytest + FastAPI TestClient：10 个测试模块、127 条用例全部通过，纯离线、每例独立临时数据库。</p><span class="go">查看报告 →</span></a>
+    <a class="card" href="https://30238e27dc6b7b9e-183-236-19-188.serveousercontent.com"><span class="emoji">🚀</span><h2>在线体验</h2><p>FastAPI 实时应用：今日先吃榜、一键清库存晚餐、营养评估、对话改菜。无需 API Key 也能完整使用。</p><span class="go">打开应用 →</span></a>
+    <a class="card" href="https://github.com/Eiysia-HYP/fridge-meal-agent"><span class="emoji">💻</span><h2>GitHub 仓库</h2><p>完整代码、测试、文档与截图；push 自动运行 pytest（GitHub Actions）。</p><span class="go">查看源码 →</span></a>
+  </div>
+
+  <div class="foot"><span>鲜知 · 让冰箱里的每一份新鲜都不被辜负</span><span>团队：鲜知（侯宇鹏-3124005133）· 软件工程（2026 秋）</span></div>
+</div>
+</body>
+</html>

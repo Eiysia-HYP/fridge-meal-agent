@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>自动化测试报告 · 鲜知 · 冰箱食材管家</title>
+<style>
+:root { --ink:#17271c; --muted:#6e7d72; --brand:#1f7a4d; --lime:#d7f48c; --line:rgba(30,60,40,.1); }
+* { box-sizing:border-box; }
+body { margin:0; color:var(--ink); font-family:"Inter","PingFang SC","Microsoft YaHei",system-ui,sans-serif; background:radial-gradient(1000px 520px at 92% -8%,#e4f2cb 0%,transparent 60%),var(--bg,#f5f7ee); line-height:1.55; }
+.wrap { max-width:1220px; margin:0 auto; padding:34px 28px 40px; }
+.hero { position:relative; overflow:hidden; display:flex; justify-content:space-between; align-items:center; gap:24px; padding:34px 44px; border-radius:32px; color:#fff; background:linear-gradient(125deg,#123b28 0%,#1b5336 48%,#2b6b3a 100%); box-shadow:0 24px 60px rgba(18,60,35,.22); }
+.hero::before { content:""; position:absolute; right:-90px; top:-160px; width:520px; height:520px; border-radius:50%; background:radial-gradient(circle,rgba(210,249,157,.22),transparent 65%); }
+.eyebrow { margin:0 0 8px; color:#c7e99a; letter-spacing:2.6px; font-size:11px; font-weight:800; text-transform:uppercase; }
+.hero h1 { margin:0 0 10px; font-size:46px; letter-spacing:-1.4px; line-height:1.15; }
+.hero p { margin:0; color:rgba(255,255,255,.8); font-size:14px; }
+.hero .badge { position:relative; z-index:1; flex-shrink:0; width:182px; height:182px; border-radius:50%; display:flex; flex-direction:column; align-items:center; justify-content:center; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.22); box-shadow:inset 0 0 0 12px rgba(215,244,140,.1); }
+.hero .badge strong { font-size:58px; font-weight:800; line-height:1; color:#d7f48c; letter-spacing:-2px; }
+.hero .badge span { margin-top:5px; font-size:12px; letter-spacing:2.4px; color:#c7e99a; }
+.stats { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin:20px 0 22px; }
+.stat { display:flex; align-items:center; gap:14px; padding:18px 22px; background:#fff; border:1px solid var(--line); border-radius:22px; box-shadow:0 8px 24px rgba(26,63,39,.06); }
+.stat .ico { width:48px; height:48px; border-radius:16px; display:grid; place-items:center; font-size:23px; flex-shrink:0; }
+.stat strong { display:block; font-size:30px; line-height:1.15; letter-spacing:-.5px; }
+.stat small { display:block; font-size:12px; color:var(--muted); font-weight:600; }
+.tone1 { background:#e7f4e7; } .tone2 { background:#f0f8d4; } .tone3 { background:#fce8e2; } .tone4 { background:#fff2d6; }
+.section-head { display:flex; justify-content:space-between; align-items:flex-end; margin:26px 2px 14px; }
+.section-head h2 { margin:0; font-size:24px; font-weight:800; letter-spacing:-.4px; }
+.section-head span { font-size:12px; color:var(--muted); }
+.grid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+.module-card { background:#fff; border:1px solid var(--line); border-radius:22px; padding:19px 22px 17px; box-shadow:0 8px 24px rgba(26,63,39,.06); }
+.module-top { display:flex; justify-content:space-between; align-items:center; }
+.module-index { font-size:11px; font-weight:800; letter-spacing:1.5px; color:#9aab97; }
+.pill { border-radius:999px; padding:2px 10px; font-size:11px; font-weight:800; }
+.pill.ok { background:#e5f5e9; color:#1f7a4d; } .pill.bad { background:#fbe8e2; color:#b23e2b; }
+.module-card h3 { margin:8px 0 0; font-size:19px; font-weight:800; }
+.module-file { margin:1px 0 0; font-family:Consolas,"Cascadia Code",monospace; font-size:11px; color:#9aa99b; }
+.module-desc { margin:8px 0 10px; font-size:12px; color:var(--muted); line-height:1.55; min-height:37px; }
+.module-score strong { font-size:25px; font-weight:800; letter-spacing:-.5px; }
+.module-score span { font-size:11.5px; color:var(--muted); margin-left:4px; }
+.bar { height:6px; border-radius:999px; background:#eef2e8; overflow:hidden; margin:6px 0 10px; }
+.bar i { display:block; height:100%; background:linear-gradient(90deg,#7ecb8a,#2b9a65); border-radius:999px; }
+.case-list { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:3px; }
+.case-list li { display:flex; gap:6px; align-items:baseline; font-size:10.5px; color:#697b6f; }
+.case-list li > span { color:#2b9a65; font-weight:800; }
+.case-list code { font-family:Consolas,"Cascadia Code",monospace; font-size:10.5px; color:#5c6f60; }
+.case-list .more { color:#9aab97; padding-left:13px; }
+.terminal { margin-top:22px; background:#0e2a1c; color:#d7f2c8; border-radius:20px; padding:20px 24px; box-shadow:0 16px 36px rgba(18,60,35,.18); font-family:Consolas,"Cascadia Code",monospace; font-size:13px; line-height:1.75; overflow:hidden; }
+.terminal .dots { display:flex; gap:6px; margin-bottom:9px; } .terminal .dots i { width:9px; height:9px; border-radius:50%; background:#416e4d; } .terminal .dots i:first-child { background:#c9e771; }
+.terminal .cmd { color:#8fbf9b; } .terminal .ok { color:#d7f48c; font-weight:700; } .terminal .dim { color:#739a7e; }
+.foot { display:flex; justify-content:space-between; margin-top:16px; font-size:11px; color:#93a094; }
+@media (max-width:900px) { .grid { grid-template-columns:1fr 1fr; } .stats { grid-template-columns:1fr 1fr; } .hero { flex-direction:column; align-items:flex-start; } }
+@media print { body { background:#fff; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div>
+      <p class="eyebrow">BETA SPRINT · QUALITY GATE</p>
+      <h1>自动化测试报告</h1>
+      <p>鲜知 · 冰箱食材管家　|　pytest · FastAPI TestClient · 纯函数规则引擎（无需网络与 API Key）</p>
+    </div>
+    <div class="badge"><strong>127</strong><span>PASSED</span></div>
+  </header>
+
+  <section class="stats">
+    <div class="stat"><div class="ico tone1">🧪</div><div><strong>127</strong><small>测试用例总数</small></div></div>
+    <div class="stat"><div class="ico tone2">✅</div><div><strong>127</strong><small>通过 · 100.0%</small></div></div>
+    <div class="stat"><div class="ico tone3">🐞</div><div><strong>0</strong><small>失败 / 跳过</small></div></div>
+    <div class="stat"><div class="ico tone4">⏱️</div><div><strong>9.55s</strong><small>全量运行耗时</small></div></div>
+  </section>
+
+  <div class="section-head">
+    <h2>🧩 测试分布 · 10 个测试模块</h2>
+    <span>覆盖鲜度、库存、菜谱、营养、协同、接口与降级链路</span>
+  </div>
+  <section class="grid">
+        <article class="module-card">
+          <div class="module-top">
+            <span class="module-index">01</span>
+            <span class="pill ok">全部通过</span>
+          </div>
+          <h3>本地协同引擎</h3>
+          <p class="module-file">local_agent.py</p>
+          <p class="module-desc">意图识别 · 参数解析 · 自然语言增删 · 多轮记忆</p>
+          <div class="module-score"><strong>28</strong><span>/ 28 条通过</span></div>
+          <div class="bar"><i style="width:100%"></i></div>
+          <ul class="case-list"><li><span>✓</span><code>test_detect_intent</code></li><li><span>✓</span><code>test_parse_people</code></li><li><span>✓</span><code>test_parse_avoid_patterns</code></li><li><span>✓</span><code>test_parse_preference</code></li><li class="more">… 共 28 条用例 · 14 个测试函数</li></ul>
+        </article>
+        <article class="module-card">
+          <div class="module-top">
+            <span class="module-index">02</span>
+            <span class="pill ok">全部通过</span>
+          </div>
+          <h3>鲜度引擎</h3>
+          <p class="module-file">shelf_life.py</p>
+          <p class="module-desc">知识库匹配 · 状态边界 · 今日先吃榜 · 新鲜度分</p>
+          <div class="module-score"><strong>22</strong><span>/ 22 条通过</span></div>
+          <div class="bar"><i style="width:100%"></i></div>
+          <ul class="case-list"><li><span>✓</span><code>test_find_rule_prefers_longest_keyword</code></li><li><span>✓</span><code>test_suggest_known_food</code></li><li><span>✓</span><code>test_suggest_unknown_food_defaults</code></li><li><span>✓</span><code>test_emoji_for_known_and_unknown</code></li><li class="more">… 共 22 条用例 · 16 个测试函数</li></ul>
+        </article>
+        <article class="module-card">
+          <div class="module-top">
+            <span class="module-index">03</span>
+            <span class="pill ok">全部通过</span>
+          </div>
+          <h3>本地菜谱库</h3>
+          <p class="module-file">local_recipes.py</p>
+          <p class="module-desc">菜谱数据完整性 · 食材匹配 · 临期优先 · 忌口硬约束</p>
+          <div class="module-score"><strong>16</strong><span>/ 16 条通过</span></div>
+          <div class="bar"><i style="width:100%"></i></div>
+          <ul class="case-list"><li><span>✓</span><code>test_recipe_dataset_is_complete</code></li><li><span>✓</span><code>test_search_by_name_ingredient_and_alias</code></li><li><span>✓</span><code>test_alias_matching</code></li><li><span>✓</span><code>test_match_recipe_full_coverage_and_expiring</code></li><li class="more">… 共 16 条用例 · 16 个测试函数</li></ul>
+        </article>
+        <article class="module-card">
+          <div class="module-top">
+            <span class="module-index">04</span>
+            <span class="pill ok">全部通过</span>
+          </div>
+          <h3>库存服务</h3>
+          <p class="module-file">inventory.py</p>
+          <p class="module-desc">日期自动补全 · 同名合并 · 扣减 · 旧库迁移</p>
+          <div class="module-score"><strong>15</strong><span>/ 15 条通过</span></div>
+          <div class="bar"><i style="width:100%"></i></div>
+          <ul class="case-list"><li><span>✓</span><code>test_add_item_autofills_shelf_life</code></li><li><span>✓</span><code>test_add_item_custom_shelf_life</code></li><li><span>✓</span><code>test_add_item_with_explicit_expiry</code></li><li><span>✓</span><code>test_add_same_name_merges_quantity_and_refreshes_dates</code></li><li class="more">… 共 15 条用例 · 15 个测试函数</li></ul>
+        </article>
+        <article class="module-card">
+          <div class="module-top">
+            <span class="module-index">05</span>
+            <span class="pill ok">全部通过</span>
+          </div>
+          <h3>HTTP 接口</h3>
+          <p class="module-file">main.py</p>
+          <p class="module-desc">页面渲染 · 表单流程 · JSON API · 参数校验</p>
+          <div class="module-score"><strong>11</strong><span>/ 11 条通过</span></div>
+          <div class="bar"><i style="width:100%"></i></div>
+          <ul class="case-list"><li><span>✓</span><code>test_pages_render_with_demo_data</code></li><li><span>✓</span><code>test_empty_dashboard_is_safe</code></li><li><span>✓</span><code>test_add_item_form_persists_and_redirects</code></li><li><span>✓</span><code>test_add_invalid_quantity_returns_friendly_error</code></li><li class="more">… 共 11 条用例 · 11 个测试函数</li></ul>
+        </article>
+        <article class="module-card">
+          <div class="module-top">
+            <span class="module-index">06</span>
+            <span class="pill ok">全部通过</span>
+          </div>
+          <h3>营养健康师</h3>
+          <p class="module-file">nutrition.py</p>
+          <p class="module-desc">份量换算 · 膳食分组 · 均衡分 · 建议生成</p>
+          <div class="module-score"><strong>10</strong><span>/ 10 条通过</span></div>
+          <div class="bar"><i style="width:100%"></i></div>
+          <ul class="case-list"><li><span>✓</span><code>test_estimate_grams_weight_units</code></li><li><span>✓</span><code>test_estimate_grams_piece_and_named_units</code></li><li><span>✓</span><code>test_estimate_grams_unknown_unit_defaults</code></li><li><span>✓</span><code>test_group_for_uses_category_or_rule</code></li><li class="more">… 共 10 条用例 · 10 个测试函数</li></ul>
+        </article>
+        <article class="module-card">
+          <div class="module-top">
+            <span class="module-index">07</span>
+            <span class="pill ok">全部通过</span>
+          </div>
+          <h3>Agent 与工具</h3>
+          <p class="module-file">agent.py · tools.py</p>
+          <p class="module-desc">Function Calling 工具定义 · 工具分发 · 降级链路</p>
+          <div class="module-score"><strong>8</strong><span>/ 8 条通过</span></div>
+          <div class="bar"><i style="width:100%"></i></div>
+          <ul class="case-list"><li><span>✓</span><code>test_chat_without_key_uses_local_engine</code></li><li><span>✓</span><code>test_chat_llm_failure_falls_back_to_local</code></li><li><span>✓</span><code>test_agent_trace_from_tools</code></li><li><span>✓</span><code>test_tool_definitions_include_new_agents</code></li><li class="more">… 共 8 条用例 · 8 个测试函数</li></ul>
+        </article>
+        <article class="module-card">
+          <div class="module-top">
+            <span class="module-index">08</span>
+            <span class="pill ok">全部通过</span>
+          </div>
+          <h3>总协调官</h3>
+          <p class="module-file">coordinator.py</p>
+          <p class="module-desc">智能体协同顺序 · 状态持久化 · 过期食材排除</p>
+          <div class="module-score"><strong>8</strong><span>/ 8 条通过</span></div>
+          <div class="bar"><i style="width:100%"></i></div>
+          <ul class="case-list"><li><span>✓</span><code>test_overview_with_demo_data</code></li><li><span>✓</span><code>test_run_dinner_pipeline_and_memory</code></li><li><span>✓</span><code>test_run_dinner_avoid_override_is_hard_constraint</code></li><li><span>✓</span><code>test_run_dinner_clamps_people_and_saves_preference</code></li><li class="more">… 共 8 条用例 · 8 个测试函数</li></ul>
+        </article>
+        <article class="module-card">
+          <div class="module-top">
+            <span class="module-index">09</span>
+            <span class="pill ok">全部通过</span>
+          </div>
+          <h3>外部菜谱服务</h3>
+          <p class="module-file">recipes.py</p>
+          <p class="module-desc">数据标准化 · 成功缓存 · 离线降级提示</p>
+          <div class="module-score"><strong>5</strong><span>/ 5 条通过</span></div>
+          <div class="bar"><i style="width:100%"></i></div>
+          <ul class="case-list"><li><span>✓</span><code>test_normalize_meal_extracts_ingredients</code></li><li><span>✓</span><code>test_search_recipes_blank_keyword</code></li><li><span>✓</span><code>test_search_recipes_success_caches_result</code></li><li><span>✓</span><code>test_search_recipes_uses_cache_when_fetch_fails</code></li><li class="more">… 共 5 条用例 · 5 个测试函数</li></ul>
+        </article>
+        <article class="module-card">
+          <div class="module-top">
+            <span class="module-index">10</span>
+            <span class="pill ok">全部通过</span>
+          </div>
+          <h3>Alpha 计划器（回归）</h3>
+          <p class="module-file">planner.py</p>
+          <p class="module-desc">原有 4 条用例全部继续通过，保证 Alpha 功能不回退</p>
+          <div class="module-score"><strong>4</strong><span>/ 4 条通过</span></div>
+          <div class="bar"><i style="width:100%"></i></div>
+          <ul class="case-list"><li><span>✓</span><code>test_generate_plan_prefers_available_ingredients</code></li><li><span>✓</span><code>test_avoid_filter_is_hard_constraint</code></li><li><span>✓</span><code>test_shopping_list_aggregates_missing_ingredients</code></li><li><span>✓</span><code>test_modify_plan_replaces_only_target_slot</code></li></ul>
+        </article>
+  </section>
+
+  <section class="terminal">
+    <div class="dots"><i></i><i></i><i></i></div>
+    <div class="cmd">$ python -m pytest -q --disable-warnings --junitxml=docs/junit.xml</div>
+    <div>........................................................................ [100%]</div>
+    <div class="ok">127 passed in 9.55s</div>
+    <div class="dim"># 测试可重复：每个用例使用独立的临时 SQLite 数据库；全程不访问外部网络。</div>
+  </section>
+
+  <div class="foot">
+    <span>鲜知 · 冰箱食材管家 · Beta 0.2 · 团队：鲜知（侯宇鹏-3124005133）</span>
+    <span>报告生成时间：2026-12-19 23:23 · Python 3.12 · pytest 9.2</span>
+  </div>
+</div>
+</body>
+</html>

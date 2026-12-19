@@ -83,12 +83,15 @@ def update_session(session_id: str, **fields: Any) -> dict[str, Any]:
         params.append(json.dumps(fields["avoid"] or [], ensure_ascii=False))
     if "lastPlan" in fields:
         sets.append("last_plan = ?")
-        params.append(json.dumps(fields["lastPlan"], ensure_ascii=False) if fields["lastPlan"] else None)
+        params.append(
+            json.dumps(fields["lastPlan"], ensure_ascii=False)
+            if fields["lastPlan"] is not None else None
+        )
     if "lastShoppingList" in fields:
         sets.append("last_shopping_list = ?")
         params.append(
             json.dumps(fields["lastShoppingList"], ensure_ascii=False)
-            if fields["lastShoppingList"]
+            if fields["lastShoppingList"] is not None
             else None
         )
     params.append(session_id)

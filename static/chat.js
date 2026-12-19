@@ -1,83 +1,105 @@
+/* 鲜知 · 聊天前端：调用 /api/chat，渲染回复与「智能体协同记录」 */
 const state = {
   sessionId: localStorage.getItem("fridge_session") || null,
+  busy: false,
 };
 
 const $ = (id) => document.getElementById(id);
 
-function appendMessage(role, text) {
+function scrollToBottom() {
+  const box = $("messages");
+  box.scrollTop = box.scrollHeight;
+}
+
+function addUserMessage(text) {
   const wrap = document.createElement("div");
-  wrap.className = `msg ${role}`;
+  wrap.className = "msg user";
   const bubble = document.createElement("div");
   bubble.className = "bubble";
   bubble.textContent = text;
   wrap.appendChild(bubble);
   $("messages").appendChild(wrap);
-  $("messages").scrollTop = $("messages").scrollHeight;
-  return bubble;
+  scrollToBottom();
 }
 
-function card(title, rows) {
-  const box = document.createElement("div");
-  box.className = "trace-card";
-  const h = document.createElement("h4");
-  h.textContent = title;
-  box.appendChild(h);
-  rows.forEach((row) => {
-    const p = document.createElement("p");
-    p.textContent = row;
-    box.appendChild(p);
-  });
-  return box;
-}
-
-function renderTrace(trace) {
-  if (!trace || !trace.length) return;
+function addAssistantShell(initialText) {
   const wrap = document.createElement("div");
   wrap.className = "msg assistant";
-  const holder = document.createElement("div");
-  holder.className = "bubble trace";
+  const avatar = document.createElement("div");
+  avatar.className = "avatar-bot";
+  avatar.textContent = "🧊";
+  const content = document.createElement("div");
+  content.className = "assistant-content";
+  const bubble = document.createElement("div");
+  bubble.className = "bubble";
+  bubble.textContent = initialText;
+  content.appendChild(bubble);
+  wrap.appendChild(avatar);
+  wrap.appendChild(content);
+  $("messages").appendChild(wrap);
+  scrollToBottom();
+  return { wrap, content, bubble };
+}
+
+function renderAgentTrace(container, trace) {
+  if (!trace || !trace.length) return;
+  const box = document.createElement("div");
+  box.className = "agent-trace";
+  const title = document.createElement("div");
+  title.className = "agent-trace-title";
+  title.textContent = "🧠 智能体协同记录";
+  box.appendChild(title);
 
   trace.forEach((step) => {
-    const r = step.result || {};
-    if (step.name === "get_inventory" && Array.isArray(r.items)) {
-      holder.appendChild(
-        card(
-          "库存查询结果",
-          r.items.length
-            ? r.items.map((i) => `${i.name}：${i.quantity}${i.unit}`)
-            : ["库存中没有匹配的食材"]
-        )
-      );
-    } else if (step.name === "search_recipes" && Array.isArray(r.recipes)) {
-      holder.appendChild(
-        card(
-          "菜谱搜索结果",
-          r.recipes.length
-            ? r.recipes.map((x) => `${x.name}（${x.area || "未知地区"}）`)
-            : [r.warning || "没有找到菜谱"]
-        )
-      );
-    } else if ((step.name === "generate_meal_plan" || step.name === "modify_meal_plan") && Array.isArray(r.slots)) {
-      const rows = r.slots.map((s) => {
-        const miss = s.missing.length ? `缺：${s.missing.map((m) => m.name).join("、")}` : "库存可覆盖";
-        return `${s.slot}：${s.recipe.name} · ${miss}`;
-      });
-      holder.appendChild(card("当前计划", rows.length ? rows : [r.error || "计划为空"]));
-    } else if (step.name === "generate_shopping_list" && Array.isArray(r.items)) {
-      holder.appendChild(
-        card(
-          "购物清单",
-          r.items.length ? r.items.map((i) => `${i.name} ${i.measure || ""}`) : ["无需采购"]
-        )
-      );
-    } else if (r.error) {
-      holder.appendChild(card(`工具 ${step.name} 失败`, [r.error]));
-    }
-  });
+    const row = document.createElement("div");
+    row.className = "agent-trace-row";
+    const icon = document.createElement("span");
+    icon.className = "trace-icon";
+    icon.textContent = step.icon || "🤖";
+    const body = document.createElement("div");
 
-  wrap.appendChild(holder);
-  $("messages").appendChild(wrap);
-  $("messages").scrollTop = $("messages").scrollHeight;
+    const head = document.createElement("div");
+    head.className = "trace-head";
+    const name = document.createElement("b");
+    name.textContent = step.name || "智能体";
+    const role = document.createElement("small");
+    role.textContent = step.role || "";
+    head.append(name, role);
+
+    const summary = document.createElement("p");
+    summary.className = "trace-summary";
+    summary.textContent = step.summary || "";
+
+    body.appendChild(head);
+    body.appendChild(summary);
+
+    if (step.detail) {
+      const detail = document.createElement("p");
+      detail.className = "trace-detail";
+      detail.textContent = step.detail;
+      body.appendChild(detail);
+    }
+    row.appendChild(icon);
+    row.appendChild(body);
+    box.appendChild(row);
+  });
+  container.appendChild(box);
+  scrollToBottom();
+}
+
+function updateEngine(mode) {
+  const note = $("engineNote");
+  const chip = $("engineChip");
+  if (mode === "llm") {
+    note.textContent = "当前引擎：大模型 Function Calling";
+    chip.textContent = "大模型在线";
+  } else if (mode === "local-fallback") {
+    note.textContent = "大模型暂不可用 → 本地协同引擎已接管";
+    chip.textContent = "本地兜底";
+  } else if (mode === "local") {
+    note.textContent = "当前引擎：本地协同引擎（无需 API Key）";
+    chip.textContent = "本地协同引擎";
+  }
 }
 
 function speak(text) {
@@ -88,29 +110,44 @@ function speak(text) {
   window.speechSynthesis.speak(utterance);
 }
 
-async function send() {
+async function send(preset) {
+  if (state.busy) return;
   const input = $("message");
-  const text = input.value.trim();
+  const text = (typeof preset === "string" ? preset : input.value).trim();
   if (!text) return;
-  input.value = "";
-  appendMessage("user", text);
 
-  const placeholder = appendMessage("assistant", "正在处理…");
+  state.busy = true;
+  $("sendBtn").disabled = true;
+  input.value = "";
+  input.style.height = "auto";
+  addUserMessage(text);
+  const shell = addAssistantShell("智能体团队正在协同…");
+
   try {
     const resp = await fetch("/api/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ sessionId: state.sessionId, message: text }),
     });
+    if (!resp.ok) throw new Error("HTTP " + resp.status);
     const data = await resp.json();
-    state.sessionId = data.sessionId;
-    localStorage.setItem("fridge_session", state.sessionId);
 
-    placeholder.textContent = data.reply || "（无回复）";
-    renderTrace(data.toolTrace);
+    if (data.sessionId) {
+      state.sessionId = data.sessionId;
+      localStorage.setItem("fridge_session", state.sessionId);
+    }
+
+    shell.bubble.textContent = data.reply || "（无回复）";
+    renderAgentTrace(shell.content, data.agentTrace);
+    updateEngine(data.mode);
     speak(data.reply || "");
   } catch (err) {
-    placeholder.textContent = "请求失败：" + err.message;
+    shell.bubble.textContent = "请求失败：" + err.message;
+  } finally {
+    state.busy = false;
+    $("sendBtn").disabled = false;
+    scrollToBottom();
+    input.focus();
   }
 }
 
@@ -133,11 +170,18 @@ function startVoice() {
   recognition.start();
 }
 
-$("sendBtn").addEventListener("click", send);
+$("sendBtn").addEventListener("click", () => send());
 $("voiceBtn").addEventListener("click", startVoice);
 $("message").addEventListener("keydown", (e) => {
   if (e.key === "Enter" && !e.shiftKey) {
     e.preventDefault();
     send();
   }
+});
+$("message").addEventListener("input", (e) => {
+  e.target.style.height = "auto";
+  e.target.style.height = Math.min(e.target.scrollHeight, 140) + "px";
+});
+document.querySelectorAll("#suggestions button").forEach((btn) => {
+  btn.addEventListener("click", () => send(btn.dataset.say));
 });

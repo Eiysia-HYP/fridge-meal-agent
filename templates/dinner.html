@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+{% block title %}清库存晚餐 · 鲜知 · 冰箱食材管家{% endblock %}
+
+{% block content %}
+{% set plan = run.plan %}
+
+<div class="page-head">
+  <div>
+    <p class="eyebrow">DINNER RESCUE · 多智能体协同</p>
+    <h1>今晚的清库存菜单</h1>
+    <p class="lead">{{ plan.notes[0] if plan.notes else "鲜度卫士先扫描，再让菜谱规划师排菜、营养师点评、购物助手列缺口。" }}</p>
+  </div>
+  <div class="head-chips">
+    <span class="head-chip">📅 {{ run.todayLabel }}</span>
+    <span class="head-chip">👥 {{ run.people }} 人份</span>
+    {% if run.avoid %}<span class="head-chip head-chip-red">忌口：{{ run.avoid|join('、') }}</span>{% endif %}
+    {% if run.preference %}<span class="head-chip head-chip-amber">偏好：{{ run.preference }}</span>{% endif %}
+  </div>
+</div>
+
+<section class="pipeline" aria-label="智能体协同过程">
+  {% for a in run.agentTrace %}
+  <div class="pipe-step">
+    <div class="pipe-icon">{{ a.icon }}</div>
+    <div class="pipe-body">
+      <div class="pipe-name">{{ a.name }} <span>{{ a.role }}</span></div>
+      <p class="pipe-summary">{{ a.summary }}</p>
+      <p class="pipe-detail">{{ a.detail }}</p>
+    </div>
+  </div>
+  {% endfor %}
+</section>
+
+<form class="dinner-controls" method="get" action="/dinner">
+  <label><span>👥 人数</span><input type="number" name="people" min="1" max="12" value="{{ run.people }}"></label>
+  <label class="control-grow"><span>🚫 忌口</span><input name="avoid" value="{{ run.avoid|join('、') }}" placeholder="如：辣、花生、香菜"></label>
+  <label class="control-grow"><span>🌿 偏好</span><input name="preference" value="{{ run.preference or '' }}" placeholder="如：清淡、高蛋白、快手"></label>
+  <button class="btn btn-primary" type="submit">重新规划</button>
+</form>
+
+{% if plan.slots %}
+<div class="dish-grid">
+  {% for slot in plan.slots %}
+  <article class="dish-card">
+    <div class="dish-top">
+      <span class="slot-badge slot-{{ loop.index }}">{{ slot.slot }}</span>
+      <span class="dish-time">⏱ {{ slot.recipe.time }} · {{ slot.recipe.difficulty }}</span>
+    </div>
+    <h2>{{ slot.recipe.name }}</h2>
+    <div class="dish-tags">{% for t in slot.recipe.tags %}<span># {{ t }}</span>{% endfor %}</div>
+
+    <div class="reason-box">
+      <b>💡 为什么推荐它</b>
+      <p>{{ slot.reason }}</p>
+    </div>
+
+    {% if slot.usesExpiring %}
+    <div class="expiring-used">
+      <span class="fire">🔥</span> 优先用掉临期：
+      {% for n in slot.usesExpiring %}<span class="used-chip">{{ n }}</span>{% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="dish-section">
+      <h4>已有食材</h4>
+      <div class="chips">
+        {% for h in slot.have %}
+        <span class="chip chip-have">{{ h.emoji or '' }} {{ h.name }} <small>{{ h.quantity|qty }}{{ h.unit }}</small></span>
+        {% endfor %}
+      </div>
+    </div>
+
+    {% if slot.missing %}
+    <div class="dish-section">
+      <h4>还缺主料</h4>
+      <div class="chips">
+        {% for m in slot.missing %}<span class="chip chip-miss">{{ m.name }} <small>{{ m.measure }}</small></span>{% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    {% if slot.optionalMissing %}
+    <p class="optional-line">可选调味：{% for m in slot.optionalMissing %}{{ m.name }}{% if not loop.last %}、{% endif %}{% endfor %}</p>
+    {% endif %}
+
+    <div class="dish-section">
+      <h4>简单做法</h4>
+      <ol class="steps">
+        {% for step in slot.steps %}<li>{{ step }}</li>{% endfor %}
+      </ol>
+    </div>
+  </article>
+  {% endfor %}
+</div>
+
+<div class="plan-notes">
+  {% for note in plan.notes %}<span>✓ {{ note }}</span>{% endfor %}
+</div>
+
+<div class="dinner-bottom">
+  <section class="panel shopping-panel">
+    <div class="panel-head">
+      <div>
+        <p class="eyebrow">SHOPPING</p>
+        <h2>🛒 购物助手 · 补买清单</h2>
+      </div>
+      <span class="pill pill-{{ 'soon' if plan.shoppingList else 'fresh' }}">{{ plan.shoppingList|length }} 项</span>
+    </div>
+    {% if plan.shoppingList %}
+    <ul class="shopping-list">
+      {% for i in plan.shoppingList %}
+      <li>
+        <div class="shop-check"></div>
+        <div><strong>{{ i.name }}</strong> <span>{{ i.measure }}</span><small>用于：{{ i.sources|join('、') }}</small></div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <div class="empty-state small">现有库存可以覆盖本餐主料，不需要额外采购。</div>
+    {% endif %}
+    <p class="panel-foot">购物清单 = 计划所需主料 − 现有可用库存；已过期的食材不计入可用库存。</p>
+  </section>
+
+  <section class="panel health-mini">
+    <div class="panel-head">
+      <div>
+        <p class="eyebrow">NUTRITION</p>
+        <h2>💚 营养师点评</h2>
+      </div>
+      <a class="text-link" href="/health">详细报告 →</a>
+    </div>
+    <div class="health-mini-top">
+      <div class="mini-ring" style="--score: {{ run.health.score }};"><div><strong>{{ run.health.score }}</strong><span>/ 100</span></div></div>
+      <div>
+        <h3>{{ run.health.levelEmoji }} {{ run.health.level }}</h3>
+        <p>{{ run.health.summary }}</p>
+      </div>
+    </div>
+    <ul class="mini-tips">
+      {% for t in run.health.tips[:2] %}<li>{{ t }}</li>{% endfor %}
+    </ul>
+    <p class="panel-foot">{{ run.health.disclaimer }}</p>
+  </section>
+</div>
+{% else %}
+<div class="panel empty-state">
+  按当前条件没有找到合适的菜谱。试试减少忌口、换一个偏好，或先去 <a href="/inventory">食材页面</a> 补充库存。
+</div>
+{% endif %}
+{% endblock %}
