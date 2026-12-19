@@ -16,7 +16,7 @@ import markdown
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs"
 PAGES_BASE = "https://eiysia-hyp.github.io/fridge-meal-agent/"
-APP_URL = "https://xdivga-ip-183-236-19-188.tunnelmole.net"
+APP_URL = "https://fridge-meal-agent-production.up.railway.app"
 REPO_URL = "https://github.com/Eiysia-HYP/fridge-meal-agent"
 
 POST_CSS = """

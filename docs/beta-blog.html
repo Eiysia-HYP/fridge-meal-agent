@@ -86,7 +86,7 @@ hr { border:none; border-top:1px solid #e4eddc; margin:34px 0; }
 </tr>
 <tr>
 <td>在线体验</td>
-<td>https://xdivga-ip-183-236-19-188.tunnelmole.net</td>
+<td>https://fridge-meal-agent-production.up.railway.app</td>
 </tr>
 </tbody>
 </table>
@@ -217,7 +217,7 @@ hr { border:none; border-top:1px solid #e4eddc; margin:34px 0; }
 <li><strong>批次管理</strong>：同名食材会合并数量并以最新日期为准，无法区分“旧的一盒牛奶”和“新的一盒牛奶”；下一步按批次建表并支持先进先出。</li>
 <li><strong>大模型真实效果未量化</strong>：演示环境没有配置模型 Key，在线体验走本地协同引擎；配置 Key 后的 Function Calling 链路已写好并经过失败降级测试，但没有真实模型的满意度/时延基线。</li>
 <li><strong>营养份量是估算</strong>：1 把、1 盒、1 个的克重为常见家庭近似值，不能用于医疗或精确营养管理。</li>
-<li><strong>部署</strong>：公网演示通过临时隧道提供，隧道断开需按 README 重新启动或使用本地运行命令；尚未做账号体系与多用户隔离。</li>
+<li><strong>部署</strong>：当前线上实例运行在 Railway 免费试用（30 天 / $5 额度，无需绑卡）；额度到期或停机后需重新部署或本地运行；尚未做账号体系与多用户隔离。</li>
 </ul>
 <h2>三、Beta 特色功能展示（截图）</h2>
 <h3>特色一：今日鲜度日报——「今天先吃谁」一眼可见</h3>
@@ -446,8 +446,8 @@ python scripts/build_test_report.py   # 由 docs/junit.xml 生成本报告的 HT
 <h2>六、部署、运行与链接</h2>
 <ul>
 <li><strong>GitHub 仓库</strong>：https://github.com/Eiysia-HYP/fridge-meal-agent</li>
-<li><strong>在线体验（公网演示）</strong>：https://xdivga-ip-183-236-19-188.tunnelmole.net</li>
-<li>说明：通过 Tunnelmole 隧道将本机 FastAPI 服务临时映射到公网；如链接暂时不可用，可按下方步骤本地启动，或参看仓库 README 的“在线体验”小节。</li>
+<li><strong>在线体验（Railway 云端托管）</strong>：https://fridge-meal-agent-production.up.railway.app</li>
+<li>说明：部署在 Railway（免费试用 30 天 / $5 额度，无需绑定信用卡），公网 HTTPS 访问，无需本地进程；若实例休眠或试用到期，可按下方步骤本地启动，或参看仓库 README 的“在线体验”小节。</li>
 <li><strong>展示与博客（GitHub Pages，静态展示）</strong>：https://eiysia-hyp.github.io/fridge-meal-agent/（若已启用）</li>
 <li><strong>本地启动</strong>：</li>
 </ul>
@@ -468,7 +468,7 @@ uvicorn app.main:app --host 127.0.0.1 --port 8000
 <li><strong>评估大模型链路</strong>：用一组真实用户问题建立评测集，比较“本地引擎 / 大模型 + 工具”的回答正确率、时延与成本；</li>
 <li><strong>更细的营养评估</strong>：记录实际吃了什么，从“库存结构”升级到“膳食摄入”；</li>
 <li><strong>硬件联动</strong>：预留温度、湿度、门磁传感器接口，温湿度异常时动态缩短保鲜期（本期未实现，属于未来规划）；</li>
-<li><strong>工程化</strong>：加入 CI 自动跑测试（已添加 <code>.github/workflows/tests.yml</code>），把公网演示改为更稳定的托管部署。</li>
+<li><strong>工程化</strong>：加入 CI 自动跑测试（已添加 <code>.github/workflows/tests.yml</code>），并已从本机隧道迁移到 Railway 云端托管；下一步在试用额度到期前落实长期稳定托管。</li>
 </ol>
 <hr />
 <p><em>感谢助教与同学们的阅读。鲜知，让冰箱里的每一份新鲜都不被辜负。</em></p></main>

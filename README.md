@@ -10,14 +10,16 @@
 
 | 入口 | 地址 |
 | --- | --- |
-| 🚀 公网演示（FastAPI 应用） | <https://xdivga-ip-183-236-19-188.tunnelmole.net> |
+| 🚀 公网演示（FastAPI 应用） | <https://fridge-meal-agent-production.up.railway.app> |
 | 📝 博客园发布：《鲜知-beta冲刺》 | <https://www.cnblogs.com/ElysiaP/p/24023739> |
 | 📖 Beta 冲刺博客 | [docs/beta-blog.md](docs/beta-blog.md) · [HTML 版](https://eiysia-hyp.github.io/fridge-meal-agent/beta-blog.html) |
 | 🧪 自动化测试报告 | [docs/test-report.html](docs/test-report.html) |
 | 📦 代码仓库 | <https://github.com/Eiysia-HYP/fridge-meal-agent> |
 | 🖥️ 静态展示站（GitHub Pages） | <https://eiysia-hyp.github.io/fridge-meal-agent/> |
 
-> 公网演示通过 Tunnelmole 隧道映射本机服务，属于课程检查用的临时在线地址；如链接失效，可用下方「快速开始」在本地一键启动。首次启动会自动写入 21 种带鲜度状态的演示食材。
+> 在线体验部署在 **Railway**（免费试用：30 天 / $5 额度，**无需绑定信用卡**）。若实例休眠或试用到期，可按下方「快速开始」在本地一键启动。首次启动会自动写入 21 种带鲜度状态的演示食材。
+>
+> Railway 部署要点：源仓库 `Eiysia-HYP/fridge-meal-agent`（main 分支）；Railpack 自动检测 Python 并执行 `pip install -r requirements.txt`；Custom Start Command 为 `uvicorn app.main:app --host 0.0.0.0 --port $PORT`；Public Networking 目标端口 `8080`；无需配置任何环境变量。
 
 ## 🎯 这个项目解决什么问题
 
@@ -238,7 +240,7 @@ fridge-meal-agent/
 - **批次管理**：同名食材目前合并数量并以最新一次录入的日期为准，不能区分不同批次；下一步按批次建表并按“先到期先出”扣减；
 - **大模型真实效果未量化**：演示环境未配置模型 Key，在线体验走本地协同引擎；配置 Key 后的 Function Calling 链路已实现并有异常降级测试，但缺少真实模型的回答质量 / 时延基线；
 - **营养份量是估算**：1 个 / 1 把 / 1 盒的克重为常见家庭近似值，仅作方向性建议，不能用于医疗或精确营养管理；
-- **部署**：公网演示地址为临时 SSH 隧道，隧道断开需重新启动或本地运行；尚未实现账号体系、多用户隔离与正式托管；
+- **部署**：当前线上实例运行在 Railway 试用账户（30 天 / $5 额度，无需绑卡）；额度到期或停机后需要重新部署或本地运行；尚未实现账号体系、多用户隔离与持久化卷；
 - **硬件联动**：温湿度 / 门磁传感器接口与动态保鲜期属于未来规划，本期未实现。
 
 ## 👤 团队
