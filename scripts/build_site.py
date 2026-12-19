@@ -149,7 +149,8 @@ a {{ color:inherit; text-decoration:none; }}
   <div class="top">
     <a class="brand" href="index.html"><span class="mark">鲜</span>鲜知 · 冰箱食材管家</a>
     <nav class="topnav">
-      <a href="beta-blog.html">Beta 博客</a><a href="test-report.html">测试报告</a>
+      <a href="beta-blog.html">Beta 博客</a><a href="https://www.cnblogs.com/ElysiaP/p/24023739">博客园发布</a><a href="test-report.html">测试报告</a>
+      <a href="https://github.com/Eiysia-HYP/fridge-meal-agent/blob/main/docs/defense-outline.md">答辩提纲</a>
       <a href="beta-blog.md">Markdown 原稿</a><a href="{REPO_URL}">GitHub 仓库</a>
     </nav>
   </div>

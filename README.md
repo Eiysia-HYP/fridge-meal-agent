@@ -11,6 +11,7 @@
 | 入口 | 地址 |
 | --- | --- |
 | 🚀 公网演示（FastAPI 应用） | <https://30238e27dc6b7b9e-183-236-19-188.serveousercontent.com> |
+| 📝 博客园发布：《鲜知-beta冲刺》 | <https://www.cnblogs.com/ElysiaP/p/24023739> |
 | 📖 Beta 冲刺博客 | [docs/beta-blog.md](docs/beta-blog.md) · [HTML 版](https://eiysia-hyp.github.io/fridge-meal-agent/beta-blog.html) |
 | 🧪 自动化测试报告 | [docs/test-report.html](docs/test-report.html) |
 | 📦 代码仓库 | <https://github.com/Eiysia-HYP/fridge-meal-agent> |
@@ -227,6 +228,7 @@ fridge-meal-agent/
 ## 📚 Beta 冲刺文档
 
 - **博客**：[《鲜知-beta冲刺》](docs/beta-blog.md)（Markdown 原稿，含 Alpha 遗留问题复盘、特色功能截图、自动化测试、协作记录与成员体会）
+- **发布会 / 答辩提纲**：[docs/defense-outline.md](docs/defense-outline.md)（30 秒陈述、5 分钟流程、50 秒 PPT 结构、10 个 Q&A）
 - **自动化测试报告**：[docs/test-report.html](docs/test-report.html)
 - **在线展示站**：<https://eiysia-hyp.github.io/fridge-meal-agent/>
 - **Alpha 仓库历史**：<https://github.com/Eiysia-HYP/fridge-meal-agent/commits/main>
